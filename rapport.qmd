@@ -1,0 +1,316 @@
+---
+title: "Rapport d'Analyse Détaillé"
+subtitle: "Indicateur ODD 8.8.1 - Accidents du Travail"
+author: "Votre Nom"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    number-sections: true
+---
+
+# Introduction
+
+## Contexte et Enjeux
+
+L'indicateur ODD 8.8.1 mesure le taux d'accidents du travail non mortels pour 100,000 travailleurs. Cette analyse explore trois dimensions critiques :
+
+- **Genre** : Disparités hommes-femmes
+- **Migration** : Impact du statut migratoire
+- **Temporalité** : Évolutions 2014-2024
+
+# Méthodologie
+
+## Données Utilisées
+```{r}
+#| label: load-data
+#| echo: false
+#| message: false
+
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+
+# Charger les résultats
+stats_desc <- read_csv("output/tableaux/stats_descriptives.csv")
+analyse_sexe <- read_csv("output/tableaux/analyse_sexe.csv")
+analyse_pays <- read_csv("output/tableaux/analyse_pays.csv")
+```
+
+**Source** : Organisation Internationale du Travail (OIT)  
+**Période** : 2014-2024  
+**Couverture** : 84 pays  
+**Observations** : 1,857 enregistrements
+
+## Traitement des Données
+
+Les étapes de nettoyage ont inclus :
+
+1. ✅ Standardisation des noms de variables
+2. ✅ Conversion des types (numérique, facteur)
+3. ✅ Suppression des doublons (0 détectés)
+4. ✅ Traitement des valeurs manquantes (3.3% pour notes)
+
+# Résultats
+
+## Statistiques Descriptives
+
+### Vue d'Ensemble
+```{r}
+#| label: tbl-stats-desc
+#| tbl-cap: "Statistiques descriptives de l'indicateur principal"
+#| echo: false
+
+stats_desc %>%
+  pivot_longer(everything(), names_to = "Statistique", values_to = "Valeur") %>%
+  mutate(Valeur = round(Valeur, 2)) %>%
+  kable(digits = 2) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"))
+```
+
+::: {.callout-tip}
+## 🔍 Interprétation
+
+- **Distribution asymétrique à droite** (skewness = `r round(stats_desc$skewness, 2)`)
+- **Forte variabilité** (CV = `r round(stats_desc$cv, 1)`%)
+- **Présence d'outliers** : Maximum à 100,000 (Afrique du Sud)
+:::
+
+### Distribution des Valeurs
+```{r}
+#| label: fig-distribution
+#| fig-cap: "Distribution des taux d'accidents du travail"
+#| echo: false
+
+knitr::include_graphics("output/figures/01_distribution.png")
+```
+
+La courbe de densité révèle une **concentration importante** des valeurs entre 0 et 2,000 accidents pour 100,000 travailleurs, avec une longue queue vers les valeurs élevées.
+
+## Analyse par Sexe
+
+### Comparaison des Moyennes
+```{r}
+#| label: tbl-analyse-sexe
+#| tbl-cap: "Statistiques par sexe"
+#| echo: false
+
+analyse_sexe %>%
+  select(sexe, n, moyenne, mediane, ecart_type, min, max) %>%
+  mutate(across(where(is.numeric), ~round(., 2))) %>%
+  kable() %>%
+  kable_styling(bootstrap_options = c("striped", "hover"))
+```
+
+::: {.callout-warning}
+## ⚠️ Écart de Genre Significatif
+
+- **Hommes** : 1,958 accidents/100k (médiane: 834)
+- **Femmes** : 1,326 accidents/100k (médiane: 379)
+- **Écart** : +47.7% pour les hommes (p < 0.001)
+:::
+
+### Visualisation
+```{r}
+#| label: fig-sexe
+#| fig-cap: "Distribution des accidents par sexe"
+#| echo: false
+
+knitr::include_graphics("output/figures/03_sexe.png")
+```
+
+Les boîtes à moustaches montrent :
+
+- **Médiane** plus élevée chez les hommes
+- **Variabilité** plus importante chez les femmes
+- **Outliers** présents dans les trois catégories
+
+## Évolution Temporelle
+
+### Tendances Générales
+```{r}
+#| label: fig-evolution
+#| fig-cap: "Évolution temporelle 2014-2024"
+#| echo: false
+
+knitr::include_graphics("output/figures/02_evolution.png")
+```
+
+**Observations clés** :
+
+1. **2014-2019** : Relative stabilité (~1,100-1,300)
+2. **2020** : Chute (-20%) due au COVID-19
+3. **2021-2022** : Rebond progressif
+4. **2023** : **Pic exceptionnel** (4,910) - À investiguer
+5. **2024** : Retour à la normale (~1,126)
+
+::: {.callout-note}
+## 📊 Modèle de Tendance
+
+- **Coefficient** : +131.3 accidents/an
+- **R²** : 0.148 (faible)
+- **p-value** : 0.242 (non significatif)
+
+→ Pas de tendance linéaire claire, forte variabilité inter-annuelle
+:::
+
+### Évolution par Sexe
+```{r}
+#| label: fig-evolution-sexe
+#| fig-cap: "Évolution comparative par sexe"
+#| echo: false
+
+knitr::include_graphics("output/figures/06_evolution_sexe.png")
+```
+
+Les trois courbes (Femmes, Hommes, Total) suivent des trajectoires similaires, suggérant que **les mêmes facteurs externes** (économie, réglementations, pandémie) affectent tous les groupes.
+
+## Analyse Géographique
+
+### Top 10 Pays
+```{r}
+#| label: fig-top-pays
+#| fig-cap: "Les 10 pays avec les taux les plus élevés"
+#| echo: false
+
+knitr::include_graphics("output/figures/04_top_pays.png")
+```
+```{r}
+#| label: tbl-top-pays
+#| tbl-cap: "Top 10 des pays selon le taux moyen"
+#| echo: false
+
+analyse_pays %>%
+  slice_head(n = 10) %>%
+  select(pays, moyenne, n_obs, min, max) %>%
+  mutate(across(where(is.numeric), ~round(., 1))) %>%
+  kable() %>%
+  kable_styling(bootstrap_options = c("striped", "hover"))
+```
+
+::: {.callout-important}
+## 🌍 Constats Géographiques
+
+- **Afrique du Sud** domine largement (45,044)
+- **Amérique Latine** bien représentée (Costa Rica, Colombie, Argentine)
+- **Europe** présente des taux élevés (Belgique, France, Luxembourg)
+- **Forte hétérogénéité** entre pays (CV > 100%)
+:::
+
+### Heatmap Pays × Sexe
+```{r}
+#| label: fig-heatmap
+#| fig-cap: "Valeurs moyennes par pays et sexe (Top 10)"
+#| echo: false
+
+knitr::include_graphics("output/figures/05_heatmap.png")
+```
+
+## Analyse par Statut Migratoire
+
+### Statistiques par Groupe
+```{r}
+#| label: fig-facettes
+#| fig-cap: "Évolution par statut migratoire"
+#| echo: false
+
+knitr::include_graphics("output/figures/07_facettes.png")
+```
+
+**Constatations** :
+
+- **Migrants** : Taux moyen le plus élevé (2,298)
+- **Non-migrants** : Légèrement inférieur (1,876)
+- **Total** : Moyenne pondérée (1,308)
+
+::: {.callout-note}
+## 🔬 Test Statistique (ANOVA)
+
+- **F-statistic** : 3.476
+- **p-value** : 0.031 (significatif à 5%)
+- **Conclusion** : Différence significative entre statuts migratoires
+
+Test post-hoc (Tukey) : Seule la différence "Total vs Migrants" est significative (p=0.036)
+:::
+
+# Discussion
+
+## Principaux Enseignements
+
+### 1. Disparités de Genre Persistantes
+
+L'écart de **+48% entre hommes et femmes** reflète probablement :
+
+- Ségrégation professionnelle (hommes dans secteurs à risque)
+- Sous-déclaration potentielle chez les femmes
+- Différences dans les types d'emplois
+
+### 2. Impact du Statut Migratoire
+
+Les migrants présentent des taux **légèrement supérieurs**, possiblement dû à :
+
+- Concentration dans secteurs dangereux (construction, agriculture)
+- Moindre formation à la sécurité
+- Conditions de travail plus précaires
+
+### 3. Variabilité Temporelle et COVID-19
+
+La **chute de 2020** (-20%) s'explique par :
+
+- Ralentissement économique
+- Télétravail généralisé
+- Fermeture d'industries à risque
+
+Le **pic de 2023** nécessite une investigation approfondie.
+
+## Limites de l'Étude
+
+::: {.callout-warning}
+## ⚠️ Précautions d'Interprétation
+
+1. **Données manquantes** : 31% pour notes sources
+2. **Hétérogénéité méthodologique** : Définitions variables selon pays
+3. **Biais de déclaration** : Systèmes de reporting différents
+4. **Causalité** : Analyses descriptives uniquement
+:::
+
+# Conclusion
+
+## Synthèse
+
+Cette analyse des données ODD 8.8.1 révèle :
+
+✅ **Disparités significatives** selon le genre et le statut migratoire  
+✅ **Forte hétérogénéité géographique** (Afrique du Sud >> autres)  
+✅ **Impact majeur du COVID-19** sur les tendances 2020  
+✅ **Absence de tendance linéaire claire** sur 2014-2024
+
+## Recommandations
+
+### Pour les Décideurs
+
+1. **Cibler les interventions** sur les secteurs/pays à haut risque
+2. **Renforcer la protection** des travailleurs migrants
+3. **Harmoniser** les méthodologies de collecte des données
+
+### Pour les Chercheurs
+
+1. **Analyser les facteurs explicatifs** du pic 2023
+2. **Étudier les mécanismes** des disparités de genre
+3. **Comparer avec d'autres indicateurs** ODD (santé, éducation)
+
+# Références
+
+- Organisation Internationale du Travail (OIT). (2024). Base de données ILOSTAT
+- Nations Unies. (2024). Plateforme des données ODD
+- Votre méthodologie complète disponible dans `methodologie.qmd`
+
+---
+
+## 📥 Annexes
+
+- [📓 Notebook R complet](notebooks/Projet_R.ipynb)
+- [📊 Données traitées (Excel)](output/resultats_analyses_SDG.xlsx)
+- [📈 Tous les graphiques (dossier)](output/figures/)

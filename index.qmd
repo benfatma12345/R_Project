@@ -1,0 +1,72 @@
+---
+title: "Analyse des Données SDG"
+subtitle: "Migration, Genre et Développement Durable"
+author: "Votre Nom"
+date: today
+format: html
+---
+
+## 🎯 Vue d'Ensemble
+
+Ce projet présente une analyse complète des données des **Objectifs de Développement Durable (ODD)**, en se concentrant sur l'indicateur 8.8.1 relatif aux accidents du travail non mortels.
+
+### 📌 Objectifs
+
+::: {.callout-note icon=true}
+## Principales Questions de Recherche
+
+1. **Quelles sont les disparités de genre** dans les accidents du travail ?
+2. **Comment le statut migratoire** influence-t-il les taux d'accidents ?
+3. **Quelles sont les tendances temporelles** (2014-2024) ?
+4. **Quels pays** présentent les taux les plus élevés/bas ?
+:::
+
+### 📊 Données
+```{r}
+#| echo: false
+library(knitr)
+library(kableExtra)
+
+data.frame(
+  Caractéristique = c("Période", "Pays", "Observations", "Variables", "Source"),
+  Détails = c("2014-2024", "84 pays", "1,857 lignes", "9 colonnes", "OIT/Nations Unies")
+) %>%
+  kable() %>%
+  kable_styling(bootstrap_options = c("striped", "hover"))
+```
+
+### 🔗 Navigation
+
+- **📊 [Rapport Complet](rapport.qmd)** : Analyses détaillées et visualisations
+- **🔬 [Méthodologie](methodologie.qmd)** : Détails techniques et approche
+- **📓 [Notebook R](notebooks/Projet_R.ipynb)** : Code source complet
+
+### 📈 Résultats Clés
+```{r}
+#| echo: false
+library(readr)
+
+# Charger les statistiques
+stats <- read_csv("output/tableaux/stats_descriptives.csv", show_col_types = FALSE)
+analyse_sexe <- read_csv("output/tableaux/analyse_sexe.csv", show_col_types = FALSE)
+
+# Extraire des métriques
+moyenne_globale <- round(stats$moyenne, 2)
+nb_pays <- 84
+periode <- "2014-2024"
+```
+
+::: {.callout-important}
+## 🔍 Principaux Constats
+
+- **Moyenne globale** : `r moyenne_globale` accidents pour 100,000 travailleurs
+- **Écart de genre** : Les hommes présentent un taux ~48% plus élevé
+- **Tendance** : Variation significative selon les années (COVID-19)
+- **Pays** : Afrique du Sud en tête (45,044), suivie du Costa Rica (9,068)
+:::
+
+### 📥 Téléchargements
+
+- [📊 Données nettoyées (CSV)](output/data_clean.csv)
+- [📈 Tous les graphiques (ZIP)](output/figures.zip)
+- [📑 Rapport Excel complet](output/resultats_analyses_SDG.xlsx)

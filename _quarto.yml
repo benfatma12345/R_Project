@@ -1,0 +1,31 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "Analyse SDG : Migration et Genre"
+  navbar:
+    left:
+      - text: "Accueil"
+        href: index.qmd
+      - text: "Rapport"
+        href: rapport.qmd
+      - text: "Méthodologie"
+        href: methodologie.qmd
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-tools: true
+    number-sections: true
+    fig-width: 10
+    fig-height: 6
+
+execute:
+  warning: false
+  message: false
+  echo: true
