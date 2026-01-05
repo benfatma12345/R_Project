@@ -1,7 +1,7 @@
 ---
 title: "Rapport d'Analyse Détaillé"
 subtitle: "Indicateur ODD 8.8.1 - Accidents du Travail"
-author: "Votre Nom"
+author: "wafa ben fatma"
 date: today
 format:
   html:

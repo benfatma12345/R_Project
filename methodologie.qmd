@@ -1,0 +1,861 @@
+---
+title: "Méthodologie de Recherche"
+subtitle: "Analyse des Indicateurs SDG : Migration, Genre et Développement Durable"
+author: "Votre Nom"
+date: today
+date-format: "D MMMM YYYY"
+lang: fr
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 4
+    toc-location: left
+    code-fold: true
+    code-tools: true
+    embed-resources: true
+    number-sections: true
+    fig-width: 10
+    fig-height: 6
+execute:
+  echo: false
+  warning: false
+  message: false
+  cache: true
+bibliography: references.bib
+---
+
+```{r setup}
+#| include: false
+
+# Chargement des bibliothèques
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(kableExtra)
+library(gt)
+
+# Configuration
+theme_set(theme_minimal(base_size = 12))
+```
+
+# Introduction {#sec-intro}
+
+## Contexte de la recherche
+
+Les Objectifs de Développement Durable (ODD) des Nations Unies constituent un cadre global pour mesurer et promouvoir le progrès socio-économique mondial. Dans ce contexte, l'analyse des indicateurs liés à la migration et au genre revêt une importance particulière, car elle permet de comprendre les disparités et les dynamiques qui influencent le développement durable.
+
+Cette recherche s'inscrit dans une démarche d'analyse quantitative visant à identifier les patterns, tendances et relations entre différentes variables sociodémographiques à l'échelle internationale.
+
+## Problématique
+
+**Question principale de recherche :**
+
+> Comment les indicateurs de développement durable varient-ils selon le genre et le statut migratoire des populations, et quelles sont les évolutions temporelles et les disparités géographiques observées ?
+
+**Questions secondaires :**
+
+1. Existe-t-il des différences significatives dans les valeurs des indicateurs entre hommes et femmes ?
+2. Le statut migratoire influence-t-il de manière significative les indicateurs de développement ?
+3. Quelles sont les tendances temporelles observées sur la période d'étude ?
+4. Quels pays présentent les performances les plus remarquables et pourquoi ?
+5. Y a-t-il des interactions entre le genre et le statut migratoire ?
+
+## Objectifs de la recherche
+
+### Objectif général
+
+Analyser de manière exhaustive les indicateurs SDG en fonction des dimensions de genre et de migration pour identifier les patterns, disparités et tendances significatives.
+
+### Objectifs spécifiques
+
+1. **Décrire** les caractéristiques statistiques des indicateurs SDG (tendance centrale, dispersion, distribution)
+2. **Comparer** les valeurs des indicateurs selon le genre et le statut migratoire
+3. **Identifier** les tendances temporelles et les évolutions significatives
+4. **Examiner** les variations géographiques et les performances par pays
+5. **Tester** les hypothèses de différences significatives entre groupes
+6. **Visualiser** les patterns multidimensionnels à travers des représentations graphiques appropriées
+
+## Hypothèses de recherche
+
+**H1 :** Il existe des différences significatives dans les valeurs des indicateurs SDG entre hommes et femmes.
+
+**H2 :** Le statut migratoire a un effet significatif sur les indicateurs de développement.
+
+**H3 :** Les indicateurs présentent une tendance temporelle significative (croissante ou décroissante) sur la période d'étude.
+
+**H4 :** Il existe des disparités géographiques importantes entre pays dans les valeurs des indicateurs.
+
+**H5 :** Il y a une interaction significative entre le genre et le statut migratoire dans leur effet sur les indicateurs.
+
+# Cadre Théorique {#sec-theory}
+
+## Les Objectifs de Développement Durable
+
+Les ODD, adoptés par les Nations Unies en 2015, constituent un agenda universel pour le développement durable à l'horizon 2030. Ils comprennent 17 objectifs interconnectés couvrant les dimensions économique, sociale et environnementale du développement.
+
+## Genre et développement
+
+La perspective genre reconnaît que les inégalités entre hommes et femmes persistent dans de nombreux domaines du développement. L'analyse différenciée selon le genre permet de :
+
+- Identifier les écarts et disparités
+- Comprendre les mécanismes de discrimination
+- Orienter les politiques vers plus d'équité
+
+## Migration et développement
+
+Les migrations internationales représentent un phénomène complexe avec des impacts multiples sur le développement :
+
+- **Pour les pays d'origine** : transferts de fonds, diaspora, fuite des cerveaux
+- **Pour les pays d'accueil** : apports démographiques et économiques, défis d'intégration
+- **Pour les migrants** : opportunités économiques, défis d'adaptation
+
+# Méthodologie {#sec-method}
+
+## Design de recherche
+
+Cette recherche adopte une **approche quantitative descriptive et analytique** basée sur l'analyse de données secondaires. Le design combine :
+
+- **Analyse transversale** : comparaisons entre groupes (genre, statut migratoire, pays)
+- **Analyse longitudinale** : évolutions temporelles
+- **Analyse multivariée** : interactions entre variables
+
+```{r research-design}
+#| label: fig-research-design
+#| fig-cap: "Design de recherche - Vue d'ensemble"
+#| echo: false
+
+# Créer un diagramme conceptuel
+library(DiagrammeR)
+
+grViz("
+digraph research_design {
+  graph [layout = dot, rankdir = TB]
+  
+  node [shape = box, style = filled, fillcolor = lightblue]
+  A [label = 'Données SDG\\n(Source ONU)']
+  B [label = 'Prétraitement\\net Nettoyage']
+  C [label = 'Analyses\\nDescriptives']
+  D [label = 'Analyses\\nInférentielles']
+  E [label = 'Visualisations']
+  F [label = 'Interprétation\\net Conclusions']
+  
+  A -> B -> C -> F
+  C -> D -> F
+  C -> E -> F
+  
+  node [shape = ellipse, fillcolor = lightgreen]
+  G [label = 'Genre']
+  H [label = 'Statut\\nMigratoire']
+  I [label = 'Pays']
+  J [label = 'Temps']
+  
+  G -> C
+  H -> C
+  I -> C
+  J -> C
+}
+", height = 400)
+```
+
+## Source des données
+
+### Description de la source
+
+- **Origine** : Données des Nations Unies sur les Objectifs de Développement Durable
+- **Indicateur** : SDG N881_SEX_MIG_RT_A
+- **Niveau géographique** : National (données pays)
+- **Périodicité** : Annuelle
+
+### Variables collectées
+
+```{r data-dictionary}
+#| label: tbl-data-dictionary
+#| tbl-cap: "Dictionnaire des données"
+
+data_dict <- data.frame(
+  Variable = c("pays", "source", "indicateur", "sexe", "statut_migrant", 
+               "annee", "valeur", "note_indicateur", "note_source"),
+  Type = c("Catégorielle", "Catégorielle", "Catégorielle", "Catégorielle", 
+           "Catégorielle", "Numérique", "Numérique", "Texte", "Texte"),
+  Description = c(
+    "Nom du pays ou territoire",
+    "Organisation ou institution source des données",
+    "Code et description de l'indicateur SDG",
+    "Sexe de la population (Male/Female/Both)",
+    "Statut migratoire (Migrant/Non-migrant/Total)",
+    "Année de référence de la mesure",
+    "Valeur numérique de l'indicateur",
+    "Notes méthodologiques sur l'indicateur",
+    "Notes sur la source des données"
+  ),
+  Modalités = c(
+    "~200 pays",
+    "Variable",
+    "1 indicateur",
+    "3 modalités",
+    "3 modalités",
+    "Variable",
+    "Continue",
+    "Texte libre",
+    "Texte libre"
+  )
+)
+
+data_dict %>%
+  kbl() %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed")) %>%
+  column_spec(1, bold = TRUE, width = "15%") %>%
+  column_spec(3, width = "40%")
+```
+
+## Population et échantillon
+
+### Population cible
+
+La population d'étude comprend l'ensemble des pays et territoires pour lesquels des données SDG sont disponibles, couvrant plusieurs années d'observation.
+
+### Échantillon
+
+```{r sample-description}
+#| label: sample-info
+#| echo: false
+
+# Simuler des informations d'échantillon
+# Dans la vraie version, ces valeurs viendraient de vos données réelles
+
+cat("**Caractéristiques de l'échantillon :**\n\n")
+cat("- Nombre total d'observations : [À COMPLÉTER]\n")
+cat("- Nombre de pays : [À COMPLÉTER]\n")
+cat("- Période couverte : [À COMPLÉTER]\n")
+cat("- Nombre d'années : [À COMPLÉTER]\n")
+```
+
+::: {.callout-note}
+## Note méthodologique
+Les données manquantes et les observations aberrantes ont été traitées selon les procédures décrites dans la section [Traitement des données](#sec-data-processing).
+:::
+
+## Traitement des données {#sec-data-processing}
+
+### Processus de nettoyage
+
+Le nettoyage des données a suivi un protocole rigoureux en plusieurs étapes :
+
+#### 1. Vérification de la qualité
+
+```{r data-quality-check}
+#| echo: true
+#| eval: false
+
+# Audit initial de qualité
+# - Vérification des types de données
+# - Identification des valeurs manquantes
+# - Détection des doublons
+# - Repérage des valeurs aberrantes
+
+audit_qualite <- function(data) {
+  list(
+    dimensions = dim(data),
+    valeurs_manquantes = colSums(is.na(data)),
+    doublons = sum(duplicated(data)),
+    types = sapply(data, class)
+  )
+}
+```
+
+#### 2. Traitement des valeurs manquantes
+
+**Stratégie adoptée :**
+
+- **Variables catégorielles** : Remplacement par "Non spécifié"
+- **Variables numériques** : 
+  - Si < 5% de manquants : suppression des observations
+  - Si > 5% : analyse de pattern de manquement et imputation si justifiée
+
+#### 3. Détection et traitement des aberrations
+
+**Critères d'exclusion :**
+
+- Valeurs négatives (si non cohérentes avec l'indicateur)
+- Valeurs infinies
+- Valeurs extrêmes (> Q3 + 3×IQR ou < Q1 - 3×IQR) après vérification
+
+#### 4. Standardisation
+
+- Harmonisation des formats de dates
+- Nettoyage des espaces blancs dans les variables texte
+- Uniformisation de la casse pour les catégories
+
+```{r data-cleaning-summary}
+#| label: tbl-cleaning-summary
+#| tbl-cap: "Résumé du processus de nettoyage"
+
+cleaning_summary <- data.frame(
+  Étape = c(
+    "Données brutes",
+    "Suppression doublons",
+    "Traitement valeurs manquantes",
+    "Exclusion aberrations",
+    "Données finales"
+  ),
+  N_observations = c(
+    "[N_initial]",
+    "[N_après_doublons]",
+    "[N_après_NA]",
+    "[N_après_aberrations]",
+    "[N_final]"
+  ),
+  Pct_rétention = c(
+    "100%",
+    "[XX]%",
+    "[XX]%",
+    "[XX]%",
+    "[XX]%"
+  ),
+  Observations_supprimées = c(
+    "0",
+    "[X]",
+    "[X]",
+    "[X]",
+    "[Total]"
+  )
+)
+
+cleaning_summary %>%
+  kbl() %>%
+  kable_styling(bootstrap_options = c("striped", "hover")) %>%
+  row_spec(c(1, 5), bold = TRUE, background = "#E8F4F8")
+```
+
+## Variables d'analyse
+
+### Variable dépendante
+
+**Valeur de l'indicateur SDG** : Variable quantitative continue représentant la mesure de l'indicateur pour chaque observation.
+
+### Variables indépendantes
+
+1. **Genre (sexe)** : Variable catégorielle à 3 modalités
+   - Male (Homme)
+   - Female (Femme)
+   - Both (Les deux / Total)
+
+2. **Statut migratoire** : Variable catégorielle à plusieurs modalités
+   - Migrant
+   - Non-migrant
+   - Total population
+   - [Autres modalités selon données]
+
+3. **Pays** : Variable catégorielle nominale (~200 modalités)
+
+4. **Année** : Variable quantitative discrète ou ordinale
+
+### Variables de contrôle
+
+- Source des données (pour vérifier la cohérence)
+- Notes méthodologiques (pour contextualiser)
+
+## Méthodes d'analyse
+
+### Analyses descriptives
+
+#### Statistiques univariées
+
+Pour chaque variable quantitative :
+
+- **Tendance centrale** : moyenne, médiane, mode
+- **Dispersion** : écart-type, variance, coefficient de variation, étendue, IQR
+- **Distribution** : asymétrie (skewness), aplatissement (kurtosis)
+- **Extrêmes** : minimum, maximum, quartiles
+
+Pour chaque variable catégorielle :
+
+- Fréquences absolues et relatives
+- Modalité la plus fréquente
+- Nombre de modalités
+
+#### Statistiques bivariées
+
+**Comparaisons de moyennes :**
+
+- Analyse par genre
+- Analyse par statut migratoire
+- Analyse par pays
+- Analyse temporelle
+
+**Tableaux croisés :**
+
+- Genre × Statut migratoire
+- Pays × Genre
+- Année × Catégories
+
+### Analyses inférentielles
+
+#### Tests d'hypothèses
+
+**1. Test de normalité**
+
+- **Test de Shapiro-Wilk** (si n < 5000)
+- **Test de Kolmogorov-Smirnov** (si n ≥ 5000)
+- **Critère** : α = 0.05
+
+**2. Comparaison de deux groupes**
+
+Si distribution normale :
+- **Test t de Student** pour échantillons indépendants
+- Hypothèse : μ₁ = μ₂
+- Critère : α = 0.05
+
+Si distribution non-normale :
+- **Test de Mann-Whitney (Wilcoxon)**
+- Hypothèse : rangs médians égaux
+
+**3. Comparaison de plusieurs groupes**
+
+Si distribution normale :
+- **ANOVA à un facteur** (pour une variable catégorielle)
+- **ANOVA à deux facteurs** (pour interactions)
+- Hypothèse : μ₁ = μ₂ = ... = μₖ
+- Tests post-hoc : Test de Tukey HSD si significatif
+
+Si distribution non-normale :
+- **Test de Kruskal-Wallis**
+- Tests post-hoc : Test de Dunn si significatif
+
+**4. Analyse de tendance temporelle**
+
+- **Régression linéaire simple** : Y = β₀ + β₁X + ε
+  - Y = valeur indicateur
+  - X = année
+  - Test de significativité du coefficient : H₀: β₁ = 0
+  
+- **Coefficient de détermination R²** : mesure de la qualité de l'ajustement
+
+**5. Test d'indépendance**
+
+- **Test du Chi-deux** pour variables catégorielles
+- Hypothèse : indépendance entre variables
+
+### Analyses multivariées
+
+#### Interactions
+
+**ANOVA à deux facteurs** :
+
+```
+Valeur ~ Sexe + Statut_migrant + Sexe:Statut_migrant
+```
+
+Permet de tester :
+- Effet principal du sexe
+- Effet principal du statut migratoire
+- Effet d'interaction
+
+#### Régression multiple (si applicable)
+
+```
+Valeur ~ Sexe + Statut_migrant + Année + [Autres covariables]
+```
+
+## Méthodes de visualisation
+
+### Principes généraux
+
+Toutes les visualisations respectent les principes suivants :
+
+- **Clarté** : titres explicites, légendes complètes, axes étiquetés
+- **Accessibilité** : palettes de couleurs adaptées (daltoniens)
+- **Qualité** : résolution 300 dpi minimum pour publication
+- **Cohérence** : style graphique uniforme dans tout le document
+
+### Types de graphiques utilisés
+
+```{r viz-types}
+#| label: tbl-viz-types
+#| tbl-cap: "Types de visualisations selon l'objectif"
+
+viz_types <- data.frame(
+  Objectif = c(
+    "Distribution d'une variable",
+    "Évolution temporelle",
+    "Comparaison de groupes",
+    "Relation entre deux variables",
+    "Patterns multidimensionnels",
+    "Répartition géographique",
+    "Proportions/compositions"
+  ),
+  Type_graphique = c(
+    "Histogramme, Densité, Boxplot",
+    "Ligne avec IC, Série temporelle",
+    "Boxplot, Violin plot, Barres",
+    "Nuage de points, Régression",
+    "Heatmap, Facettes",
+    "Carte choroplèthe, Barres horizontales",
+    "Barres empilées, Camembert"
+  ),
+  Packages_R = c(
+    "ggplot2, graphics",
+    "ggplot2, forecast",
+    "ggplot2, ggpubr",
+    "ggplot2, ggpmisc",
+    "ggplot2, pheatmap",
+    "ggplot2, sf, leaflet",
+    "ggplot2, plotly"
+  )
+)
+
+viz_types %>%
+  kbl() %>%
+  kable_styling(bootstrap_options = c("striped", "hover")) %>%
+  column_spec(1, bold = TRUE, width = "25%")
+```
+
+### Éléments graphiques standards
+
+Tous les graphiques incluent systématiquement :
+
+1. **Titre principal** : décrivant le contenu
+2. **Sous-titre** : précisions méthodologiques si nécessaire
+3. **Axes** : titres clairs avec unités
+4. **Légende** : identification des séries/groupes
+5. **Source** : mention de l'origine des données
+6. **Note** : explications supplémentaires si besoin
+
+## Outils et logiciels
+
+### Environnement d'analyse
+
+- **Langage** : R version 4.4.x
+- **Interface** : RStudio 2024.x
+- **Système de documentation** : Quarto 1.5.x
+
+### Packages R utilisés
+
+```{r packages-table}
+#| label: tbl-packages
+#| tbl-cap: "Packages R utilisés dans l'analyse"
+
+packages_info <- data.frame(
+  Package = c(
+    "readr", "dplyr", "tidyr", "ggplot2", 
+    "plotly", "kableExtra", "psych",
+    "stats", "forecast", "multcomp"
+  ),
+  Version = c(
+    "2.1.x", "1.1.x", "1.3.x", "3.5.x",
+    "4.10.x", "1.4.x", "2.4.x",
+    "base", "8.22.x", "1.4.x"
+  ),
+  Usage = c(
+    "Import données CSV",
+    "Manipulation de données",
+    "Restructuration de données",
+    "Visualisations statiques",
+    "Visualisations interactives",
+    "Tableaux élégants",
+    "Statistiques descriptives",
+    "Tests statistiques",
+    "Séries temporelles",
+    "Comparaisons multiples"
+  )
+)
+
+packages_info %>%
+  kbl() %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"))
+```
+
+### Contrôle de version et reproductibilité
+
+- **Gestion de code** : Git (optionnel)
+- **Environnement** : renv pour gestion des dépendances
+- **Documentation** : Code commenté et notebooks Quarto
+
+```{r session-info-method}
+#| echo: false
+#| eval: false
+
+# Information de session pour reproductibilité
+sessionInfo()
+```
+
+## Considérations éthiques
+
+### Confidentialité et protection des données
+
+- Utilisation de **données publiques et agrégées** uniquement
+- Aucune donnée individuelle identifiable
+- Respect des conditions d'utilisation des données ONU
+
+### Intégrité scientifique
+
+- **Transparence** : méthodes clairement documentées
+- **Reproductibilité** : code et données accessibles
+- **Honnêteté** : rapport des limites et biais potentiels
+- **Objectivité** : analyses sans biais de confirmation
+
+## Limites méthodologiques {#sec-limitations}
+
+### Limites des données
+
+1. **Données secondaires** : 
+   - Pas de contrôle sur la collecte initiale
+   - Qualité variable selon les pays
+   - Méthodologies possiblement hétérogènes
+
+2. **Valeurs manquantes** :
+   - Données incomplètes pour certains pays/années
+   - Possible biais de sélection
+
+3. **Agrégation nationale** :
+   - Perte de variabilité infranationale
+   - Masquage de disparités régionales
+
+### Limites analytiques
+
+1. **Causalité** :
+   - Analyses principalement descriptives et corrélationnelles
+   - Impossibilité d'établir des liens de causalité stricts
+
+2. **Validité externe** :
+   - Résultats spécifiques à l'indicateur étudié
+   - Généralisation limitée à d'autres contextes
+
+3. **Biais potentiels** :
+   - Biais de publication (pays qui rapportent)
+   - Biais temporel (évolution des définitions)
+
+### Stratégies d'atténuation
+
+- Analyses de sensibilité pour tester la robustesse
+- Triangulation avec d'autres sources quand possible
+- Discussion approfondie des limites dans l'interprétation
+- Recommandations pour recherches futures
+
+# Workflow analytique {#sec-workflow}
+
+## Processus général
+
+```{r workflow-diagram}
+#| label: fig-workflow
+#| fig-cap: "Workflow analytique - Étapes séquentielles"
+#| echo: false
+
+grViz("
+digraph workflow {
+  graph [layout = dot, rankdir = TB]
+  
+  node [shape = box, style = 'filled,rounded', fillcolor = lightblue]
+  
+  A [label = '1. Import données\\n(readr)']
+  B [label = '2. Audit qualité\\n(dplyr, summary)']
+  C [label = '3. Nettoyage\\n(dplyr, tidyr)']
+  D [label = '4. Exploration\\n(psych, summary)']
+  E [label = '5. Analyses descriptives\\n(dplyr, ggplot2)']
+  F [label = '6. Tests statistiques\\n(stats)']
+  G [label = '7. Visualisations\\n(ggplot2, plotly)']
+  H [label = '8. Interprétation\\n(rapport Quarto)']
+  I [label = '9. Export résultats\\n(openxlsx, writexl)']
+  
+  A -> B -> C -> D -> E -> F -> G -> H -> I
+  
+  D -> E [style = dashed, label = 'itératif']
+  F -> E [style = dashed]
+}
+", height = 600)
+```
+
+## Ordre des analyses
+
+1. **Statistiques descriptives globales** (univariées)
+2. **Analyses par catégories** (bivariées)
+3. **Analyses temporelles** (longitudinales)
+4. **Tests d'hypothèses** (inférentielles)
+5. **Analyses d'interactions** (multivariées)
+6. **Synthèse et interprétation**
+
+# Critères de qualité {#sec-quality}
+
+## Validité
+
+### Validité interne
+
+- Cohérence des analyses avec les questions de recherche
+- Respect des conditions d'application des tests statistiques
+- Contrôle des variables confondantes potentielles
+
+### Validité externe
+
+- Discussion de la généralisabilité des résultats
+- Comparaison avec la littérature existante
+- Contextualisation des findings
+
+## Fiabilité
+
+- **Reproductibilité** : Code documenté et partageable
+- **Consistance** : Vérifications croisées des résultats
+- **Robustesse** : Tests de sensibilité aux choix méthodologiques
+
+## Critères de significativité
+
+- **Seuil statistique** : α = 0.05 (ajustable selon contexte)
+- **Significance pratique** : Taille d'effet (Cohen's d, η²)
+- **Intervalles de confiance** : 95% par défaut
+
+```{r effect-sizes}
+#| label: tbl-effect-sizes
+#| tbl-cap: "Interprétation des tailles d'effet (Cohen)"
+
+effect_sizes <- data.frame(
+  Mesure = c("Cohen's d", "Cohen's d", "Cohen's d", 
+             "Eta carré (η²)", "Eta carré (η²)", "Eta carré (η²)"),
+  Taille = c("Petit", "Moyen", "Grand",
+             "Petit", "Moyen", "Grand"),
+  Valeur = c("0.2", "0.5", "0.8",
+             "0.01", "0.06", "0.14"),
+  Interprétation = c(
+    "Différence faible mais détectable",
+    "Différence modérée, visible",
+    "Différence importante, évidente",
+    "Faible variance expliquée",
+    "Variance modérée expliquée",
+    "Forte variance expliquée"
+  )
+)
+
+effect_sizes %>%
+  kbl() %>%
+  kable_styling(bootstrap_options = c("striped", "hover")) %>%
+  column_spec(2, bold = TRUE)
+```
+
+# Plan d'analyse détaillé {#sec-analysis-plan}
+
+## Phase 1 : Exploration (Objectif spécifique 1)
+
+**Analyses :**
+- Statistiques descriptives complètes
+- Visualisation de la distribution
+- Identification des patterns initiaux
+
+**Outputs attendus :**
+- Tableau de statistiques descriptives
+- Histogramme et courbe de densité
+- Boxplot global
+
+## Phase 2 : Comparaisons (Objectifs 2 et 4)
+
+**Analyses :**
+- Comparaisons par genre (H1)
+- Comparaisons par statut migratoire (H2)
+- Comparaisons par pays (H4)
+
+**Outputs attendus :**
+- Tableaux comparatifs
+- Tests statistiques (t-test, ANOVA)
+- Visualisations par catégories
+
+## Phase 3 : Tendances (Objectif 3)
+
+**Analyses :**
+- Analyse de séries temporelles (H3)
+- Régression linéaire
+- Décomposition tendance/saisonnalité
+
+**Outputs attendus :**
+- Graphique d'évolution temporelle
+- Modèle de tendance
+- Prévisions (optionnel)
+
+## Phase 4 : Interactions (Objectif 5)
+
+**Analyses :**
+- ANOVA à deux facteurs (H5)
+- Visualisations d'interactions
+
+**Outputs attendus :**
+- Tests d'interaction
+- Graphiques d'interaction
+- Tableaux croisés détaillés
+
+## Phase 5 : Synthèse (Objectif 6)
+
+**Analyses :**
+- Intégration des résultats
+- Dashboard récapitulatif
+- Conclusions et recommandations
+
+# Références et ressources
+
+## Guides méthodologiques
+
+- Field, A., Miles, J., & Field, Z. (2012). *Discovering Statistics Using R*. SAGE Publications.
+- Wickham, H., & Grolemund, G. (2017). *R for Data Science*. O'Reilly Media.
+- Quarto Documentation: https://quarto.org/docs/guide/
+
+## Ressources statistiques
+
+- UCLA Statistical Consulting: https://stats.oasys.ucla.edu/
+- Penn State STAT 500: https://online.stat.psu.edu/stat500/
+- Cross Validated (Stack Exchange): https://stats.stackexchange.com/
+
+## Documentation des packages
+
+- tidyverse: https://www.tidyverse.org/
+- ggplot2: https://ggplot2.tidyverse.org/
+- psych: https://personality-project.org/r/psych/
+
+---
+
+::: {.callout-tip}
+## Note pour les lecteurs
+
+Cette méthodologie constitue le cadre de référence pour toutes les analyses présentées dans ce projet. Pour toute question méthodologique, se référer aux sections correspondantes de ce document.
+:::
+
+# Annexes {#sec-annexes}
+
+## Annexe A : Code R - Template d'analyse
+
+```{r code-template}
+#| echo: true
+#| eval: false
+
+# Template de code pour analyse type
+
+# 1. Charger les données
+data <- read_csv("data/fichier.csv")
+
+# 2. Statistiques descriptives
+summary(data$variable)
+psych::describe(data$variable)
+
+# 3. Test de normalité
+shapiro.test(data$variable)
+
+# 4. Comparaison de groupes
+t.test(variable ~ groupe, data = data)
+
+# 5. Visualisation
+ggplot(data, aes(x = groupe, y = variable)) +
+  geom_boxplot() +
+  labs(title = "Comparaison par groupe")
+```
+
+## Annexe B : Checklist qualité
+
+- [ ] Données importées correctement
+- [ ] Valeurs manquantes traitées
+- [ ] Outliers vérifiés
+- [ ] Tests appropriés aux distributions
+- [ ] Visualisations claires et lisibles
+- [ ] Résultats interprétés dans le contexte
+- [ ] Limites identifiées et discutées
+- [ ] Code documenté et reproductible
+
+---
+
+**Document préparé le :** `r format(Sys.Date(), "%d %B %Y")`
+
+**Version :** 1.0
